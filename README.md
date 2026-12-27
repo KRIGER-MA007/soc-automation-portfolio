@@ -10,16 +10,9 @@ Hands-on security projects by Mohamed. I'm looking for my first SOC analyst role
 
 **What it is:** a home lab that turns activity on a Windows PC into an alert that is ready to investigate.
 
-**How it works:** Sysmon records what happens on the PC. Wazuh checks it against its rules and raises an alert. Shuffle passes the alert on, VirusTotal checks the file if there is a hash, and TheHive holds the case.
+**How it works:** each tool passes the alert to the next one, so it reaches me ready to investigate.
 
-```mermaid
-flowchart LR
-  A[Windows 11 + Sysmon] --> B[Wazuh]
-  B --> C[Shuffle]
-  C --> D[VirusTotal]
-  D --> E[TheHive]
-  E --> F[I investigate]
-```
+![How an alert moves through the lab. Sysmon records activity, Wazuh raises an alert, Shuffle runs the automatic steps, VirusTotal checks the file when there is a hash, and TheHive holds the case while I investigate.](assets/soc-lab/how-it-works.png)
 
 **What I did:** I tested it by making PowerShell create a program file in the Windows folder. I investigated the alert and closed it as a true positive with no impact, because it was my own test.
 
