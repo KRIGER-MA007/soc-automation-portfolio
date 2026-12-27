@@ -1,91 +1,95 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en-AU">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Cybersecurity portfolio featuring SOC automation and Splunk threat-hunting case studies." />
-  <title>Cybersecurity Projects — KRIGER-MA007</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mohamed, entry-level SOC analyst</title>
+<meta name="description" content="Hands-on SOC projects: an alert automation lab with Wazuh, Shuffle and TheHive, and three Splunk threat hunts.">
+<meta property="og:title" content="Mohamed, entry-level SOC analyst">
+<meta property="og:description" content="Hands-on SOC projects: an alert automation lab with Wazuh, Shuffle and TheHive, and three Splunk threat hunts.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffe45c'/><text x='16' y='24' font-family='monospace' font-size='24' font-weight='700' text-anchor='middle' fill='%2315241d'>1</text></svg>">
+<link rel="stylesheet" href="style.css">
 </head>
-<body class="portfolio-home">
-  <div class="bg-grid"></div><div class="orb orb-a"></div><div class="orb orb-b"></div>
-  <div class="cursor-glow" id="cursorGlow"></div><div class="scroll-progress" id="scrollProgress"></div>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site">
+<a class="me" href="index.html">Mohamed</a>
+<nav aria-label="Main"><a href="soc-automation.html">SOC automation lab</a><a href="threat-hunting.html">Splunk threat hunts</a><a href="https://github.com/KRIGER-MA007">GitHub</a></nav>
+</header>
+<main id="main">
 
-  <nav class="nav">
-    <div class="container nav-inner">
-      <a class="brand" href="index.html"><span class="brand-dot"></span><span>KRIGER-MA007</span></a>
-      <div class="nav-links"><a href="#projects">Projects</a><a href="#capabilities">Capabilities</a><a href="#about">About</a></div>
-      <a class="nav-chip mono" href="https://github.com/KRIGER-MA007" target="_blank" rel="noopener">GITHUB ↗</a>
-    </div>
-  </nav>
+<div class="wrap intro">
+<h1>I’m Mohamed. I investigate security alerts and show what the evidence proves.</h1>
+<p>I’m looking for my first SOC analyst role. This site shows how I work: what I saw, what I checked, and what I couldn’t confirm.</p>
+</div>
+<div class="printout" id="printout">
+<div class="wrap record">
+<div class="name">Alberto</div>
+<p class="where">An administrator account on the Cybertees company domain.</p>
+</div>
+<div class="wrap record">
+<div class="name">A<i>1</i>berto</div>
+<p class="where">Created remotely on WORKSTATION6, then deleted within the same second.</p>
+</div>
+</div>
+<div class="wrap ask">
+<button type="button" id="show" aria-controls="printout">Show the difference</button>
+<p id="answer" aria-live="polite">One of these accounts is a lookalike. Can you see it?</p>
+</div>
 
-  <main id="top">
-    <header class="portfolio-hero container">
-      <div class="eyebrow">CYBERSECURITY PORTFOLIO // BLUE TEAM</div>
-      <p class="portfolio-kicker mono">Detection engineering • threat hunting • SOC automation</p>
-      <h1>Building practical security <span>investigations.</span></h1>
-      <p class="hero-desc">Hands-on projects that connect endpoint telemetry, SIEM analysis, automation and evidence-based incident decisions.</p>
-      <a class="btn btn-primary" href="#projects">Explore projects <span>↓</span></a>
-    </header>
+<section class="wrap" id="projects">
+<h2>Projects</h2>
+<article class="project">
+<div><h3>Splunk threat hunts</h3><p class="with">Splunk, Sysmon, Windows Security logs, firewall logs</p></div>
+<div>
+<ul>
+<li>Found the lookalike account above, and the command that created it.</li>
+<li>Showed that 25 suspicious-looking LSASS events could not have stolen passwords.</li>
+<li>Caught a search that was counting every event 8 times, then corrected it.</li>
+</ul>
+<p><a class="go" href="threat-hunting.html">Read the three hunts</a></p>
+</div>
+</article>
+<article class="project">
+<div><h3>SOC automation lab</h3><p class="with">Wazuh, Sysmon, Shuffle, VirusTotal, TheHive</p></div>
+<div>
+<ul>
+<li>Built a home lab that turns activity on a Windows PC into an alert ready to investigate.</li>
+<li>Connected five tools, and fixed the login, permission and duplicate-alert problems along the way.</li>
+<li>Investigated one alert from start to finish and closed the case.</li>
+</ul>
+<p><a class="go" href="soc-automation.html">See how the lab works</a></p>
+</div>
+</article>
+</section>
 
-    <section id="projects" class="section container">
-      <div class="section-head reveal">
-        <div class="eyebrow">01 // SELECTED WORK</div>
-        <h2>Two projects. Two complete case studies.</h2>
-        <p>Open either project for the full methodology, findings and supporting evidence.</p>
-      </div>
-      <div class="project-grid">
-        <article class="project-card glass reveal">
-          <div class="project-visual project-visual-automation">
-            <span class="project-number mono">PROJECT 01</span>
-            <div class="project-glyph">SOC<span>↗</span></div>
-          </div>
-          <div class="project-content">
-            <div class="chips"><span>Wazuh</span><span>Sysmon</span><span>Shuffle</span><span>TheHive</span></div>
-            <h2>SOC Automation Lab</h2>
-            <p>An end-to-end workflow for endpoint detection, enrichment, alert routing and structured analyst investigation.</p>
-            <a class="project-link mono" href="soc-automation.html">OPEN CASE STUDY <span>→</span></a>
-          </div>
-        </article>
+<section class="wrap" id="skills">
+<h2>What I can do, and where to check it</h2>
+<div class="scroll"><table>
+<thead><tr><th>Skill</th><th>Where I used it</th></tr></thead>
+<tbody>
+<tr><td>Search logs in Splunk</td><td>All <a href="threat-hunting.html">three hunts</a>, with every search shown</td></tr>
+<tr><td>Read Windows and Sysmon events</td><td>The <a href="threat-hunting.html#account">lookalike account</a> and <a href="threat-hunting.html#lsass">LSASS</a> hunts</td></tr>
+<tr><td>Match activity to MITRE ATT&amp;CK</td><td>The <a href="threat-hunting.html#attack">ATT&amp;CK table</a></td></tr>
+<tr><td>Connect security tools together</td><td>The <a href="soc-automation.html#problems">problems I fixed</a> in the lab</td></tr>
+<tr><td>Investigate and close a case</td><td>The <a href="soc-automation.html#case">PowerShell case</a> in TheHive</td></tr>
+</tbody></table></div>
+</section>
 
-        <article class="project-card glass reveal">
-          <div class="project-visual project-visual-hunting">
-            <span class="project-number mono">PROJECT 02</span>
-            <div class="project-glyph">SPL<span>⌁</span></div>
-          </div>
-          <div class="project-content">
-            <div class="chips"><span>Splunk</span><span>SPL</span><span>Sysmon</span><span>Firewall logs</span></div>
-            <h2>Three Splunk Threat Hunts</h2>
-            <p>Evidence-led investigations into LSASS access, remote account activity and possible C2 data transfer.</p>
-            <a class="project-link mono" href="threat-hunting.html">OPEN CASE STUDY <span>→</span></a>
-          </div>
-        </article>
-      </div>
-    </section>
+<section class="wrap" id="about">
+<h2>About me</h2>
+<p>I’m working towards an L1 SOC analyst role and studying for the TryHackMe Security Analyst Level 1 (SAL1) certification. I learn best by building things and finding out why they break.</p>
+<p>You can see my work on <a href="https://github.com/KRIGER-MA007">GitHub</a>.</p>
+</section>
+<script>
+document.getElementById('show').addEventListener('click',function(){
+  var on=document.getElementById('printout').classList.toggle('found');
+  this.textContent=on?'Hide the difference':'Show the difference';
+  document.getElementById('answer').textContent=on?'The second name uses the number 1 instead of the letter l.':'One of these accounts is a lookalike. Can you see it?';
+});
+</script>
 
-    <section id="capabilities" class="section container">
-      <div class="section-head reveal"><div class="eyebrow">02 // CAPABILITIES</div><h2>From signal to defensible conclusion</h2></div>
-      <div class="capability-grid reveal">
-        <div class="glass capability"><span class="mono">01</span><h3>SIEM analysis</h3><p>Search, filter and validate security telemetry without overstating the evidence.</p></div>
-        <div class="glass capability"><span class="mono">02</span><h3>Threat hunting</h3><p>Form hypotheses, pivot across identities and processes, and document limitations.</p></div>
-        <div class="glass capability"><span class="mono">03</span><h3>SOC automation</h3><p>Connect detections, enrichment and case handling through reliable workflows.</p></div>
-      </div>
-    </section>
-
-    <section id="about" class="section container conclusion">
-      <div class="glass conclusion-card reveal">
-        <div class="eyebrow">03 // ABOUT THIS PORTFOLIO</div>
-        <h2>Practical work, clearly documented.</h2>
-        <p>Each project records what was observed, how it was tested, what could be concluded and what still required validation. The aim is to demonstrate repeatable analyst reasoning as well as technical execution.</p>
-        <a class="btn btn-ghost" href="https://github.com/KRIGER-MA007" target="_blank" rel="noopener">View GitHub profile ↗</a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer container mono"><span>KRIGER-MA007 // CYBERSECURITY PORTFOLIO</span><span>security • detection • automation</span></footer>
-  <script src="script.js"></script>
+</main>
+<footer class="wrap"><p>All of this work was done in training labs, not on a live company network.</p></footer>
 </body>
 </html>

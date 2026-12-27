@@ -1,195 +1,159 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en-AU">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Three evidence-led Splunk threat hunts covering LSASS access, remote account activity and C2-labelled traffic." />
-  <title>Three Splunk Threat Hunts — Portfolio Case Study</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splunk threat hunts by Mohamed</title>
+<meta name="description" content="Three Splunk hunts: a lookalike account, LSASS access and command-and-control traffic, with searches, evidence and limits.">
+<meta property="og:title" content="Splunk threat hunts by Mohamed">
+<meta property="og:description" content="Three Splunk hunts: a lookalike account, LSASS access and command-and-control traffic, with searches, evidence and limits.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffe45c'/><text x='16' y='24' font-family='monospace' font-size='24' font-weight='700' text-anchor='middle' fill='%2315241d'>1</text></svg>">
+<link rel="stylesheet" href="style.css">
 </head>
-<body class="report-page">
-  <div class="bg-grid"></div><div class="orb orb-a"></div><div class="orb orb-b"></div>
-  <div class="cursor-glow" id="cursorGlow"></div><div class="scroll-progress" id="scrollProgress"></div>
-  <nav class="nav">
-    <div class="container nav-inner">
-      <a class="brand" href="index.html"><span class="brand-dot"></span><span>KRIGER-MA007</span></a>
-      <div class="nav-links"><a href="#summary">Summary</a><a href="#hunt-1">LSASS</a><a href="#hunt-2">Account</a><a href="#hunt-3">C2 Traffic</a><a href="#evidence">Evidence</a></div>
-      <a class="nav-chip mono" href="index.html#projects">ALL PROJECTS ←</a>
-    </div>
-  </nav>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site">
+<a class="me" href="index.html">Mohamed</a>
+<nav aria-label="Main"><a href="soc-automation.html">SOC automation lab</a><a href="threat-hunting.html" aria-current="page">Splunk threat hunts</a><a href="https://github.com/KRIGER-MA007">GitHub</a></nav>
+</header>
+<main id="main">
 
-  <main id="top">
-    <header class="case-study-hero container">
-      <div class="hero-copy reveal">
-        <div class="eyebrow">PROJECT 02 // SPLUNK THREAT HUNTING</div>
-        <h1>Three Splunk <span>Threat Hunts</span></h1>
-        <p class="hero-role mono">SPL • Windows Sysmon • Security Audit • Firewall Logs</p>
-        <p class="hero-desc">An evidence-led investigation of LSASS process access, remote account activity and possible exfiltration through C2-labelled traffic.</p>
-        <div class="hero-actions"><a class="btn btn-primary" href="#summary">Read the report ↓</a><a class="btn btn-ghost" href="soc-automation.html">View Project 01</a></div>
-      </div>
-      <aside class="glass report-metrics reveal-scale" aria-label="Project results">
-        <div><span class="mono">HUNTS</span><strong>03</strong><small>distinct investigations</small></div>
-        <div><span class="mono">LSASS EVENTS</span><strong>25</strong><small>access observed</small></div>
-        <div><span class="mono">C2-LABELLED</span><strong>126,167</strong><small>recorded bytes</small></div>
-      </aside>
-    </header>
+<div class="wrap top">
+<h1>Three threat hunts in Splunk</h1>
+<p>For each hunt, I started with a question, searched the logs, and wrote down what the evidence did and didn’t prove. I used two TryHackMe training datasets, so these are three separate hunts and not one attack.</p>
+<p>Select any screenshot to open it full size.</p>
+<div class="scroll"><table>
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td><a href="#account">Who created this account?</a></td><td class="plain">James’s account created <code>A1berto</code>, a lookalike of an administrator’s name.</td></tr>
+<tr><td><a href="#lsass">Did something steal passwords from LSASS?</a></td><td class="plain">These 25 events could not have. None of them had permission to read memory.</td></tr>
+<tr><td><a href="#traffic">Did data leave the network?</a></td><td class="plain">Suspicious traffic was allowed out 285 times. The logs don’t show what was in it.</td></tr>
+</tbody></table></div>
+</div>
 
-    <section id="summary" class="section container">
-      <div class="section-head reveal"><div class="eyebrow">01 // EXECUTIVE SUMMARY</div><h2>Observed facts separated from inference</h2></div>
-      <div class="overview-grid">
-        <article class="glass prose-card reveal">
-          <p>This is a training investigation and not a production incident. Hunts 1 and 2 use the Splunk exploring SPL Windows dataset. Hunt 3 uses the separate Day 5 Did You SIEM (TryHackme)? firewall dataset. These datasets do not form one attack timeline.</p>
-          <p>Queries were run in the lab and i have supplied screenshots for evidence. The Windows screenshots contain differences between displayed times and embedded UTC timestamps, so no precise cross source timing claim is made.</p>
-        </article>
-        <aside class="stack-panel reveal">
-          <div class="glass side-card"><div class="mini-label mono">EVIDENCE STANDARD</div><div class="signal-row"><span>Environment</span><b>Authorised training lab</b></div><div class="signal-row"><span>Time basis</span><b>Splunk display time</b></div><div class="signal-row"><span>Evidence</span><b>Queries + screenshots</b></div></div>
-        </aside>
-      </div>
-      <div class="report-table-wrap glass reveal">
-        <table class="report-table"><thead><tr><th>Hunt</th><th>Result</th><th>Confidence and limit</th></tr></thead><tbody>
-          <tr><td>LSASS access</td><td>25 process-access events</td><td>Access observed; credential dumping unconfirmed</td></tr>
-          <tr><td>Remote account activity</td><td>WMIC command, account creation and deletion</td><td>Account changes confirmed; authorization and account use unknown</td></tr>
-          <tr><td>Possible exfiltration</td><td>285 allowed events; 126,167 recorded bytes</td><td>Traffic observed; sensitive-data exfiltration unconfirmed</td></tr>
-        </tbody></table>
-      </div>
-    </section>
-
-    <section id="hunt-1" class="section container report-hunt">
-      <div class="case-hero glass reveal"><div><div class="eyebrow">02 // HUNT 01</div><h2>Investigating LSASS access</h2><p>A process may have accessed LSASS as part of credential theft. Investigate the accessing process and supporting activity before classifying it as credential dumping.</p></div><div class="status-stack"><span class="status medium">INCONCLUSIVE</span><span class="status neutral mono">25 EVENTS</span></div></div>
-      <div class="report-columns">
-        <article class="glass report-copy reveal">
-          <h3>Data and queries</h3>
-          <p>The inventory showed 12,256 events in <code>windowslogs</code> with sourcetype <code>_json</code>, and 2,000 events in <code>vpnlogs</code> with sourcetype <code>kv</code>.</p>
-          <pre><code>index=* earliest=0 latest=now
-| stats count AS events by index sourcetype
-| sort - events</code></pre>
-          <p>The initial LSASS hunt returned 25 events:</p>
-          <pre><code>index=windowslogs earliest=0 latest=now
-EventID=10 TargetImage="*lsass.exe"
-| sort 0 _time
-| table _time Hostname SourceImage TargetImage GrantedAccess SourceProcessGUID TargetProcessGUID</code></pre>
-          <p>An attempted correlation to EventID 1 using <code>ProcessGuid</code> returned no matches. Separate raw-event inspection confirmed process-creation events and the field existed, but did not establish that creation records for the specific accessing processes were available.</p>
-          <p>A broader GUID search returned 180 related records. That result is context, not a count of credential-dumping attempts.</p>
-        </article>
-        <article class="glass report-copy reveal">
-          <h3>Observations</h3>
-          <ul>
-            <li>Displayed date: 15 April 2022, approximately 08:06:02–08:06:43.</li>
-            <li>Source: <code>C:\windows\system32\svchost.exe</code>; target: <code>C:\windows\system32\lsass.exe</code>.</li>
-            <li>Hostname labels included <code>James.browne</code> and <code>Micheal.Beaven</code>; they were not treated as executing usernames.</li>
-            <li>Visible access masks were <code>0x1000</code> and <code>0x2000</code>. These values alone do not prove memory dumping.</li>
-          </ul>
-          <h3>Finding and limitations</h3>
-          <p>LSASS process access was observed, but credential dumping was not confirmed. The reviewed evidence did not establish a dump file credential dumping command or malicious accessing during the process. A familiar executable name is also insufficient to establish benign behaviour.</p>
-          <p>The later 1,271-event search had lost the GUID filter and cannot be used as LSASS-specific evidence. Its WMIC result became a separate lead for Hunt 2.</p>
-          <h3>Recommended follow-up</h3>
-          <p>Retrieve process ancestry and endpoint telemetry for the accessing GUIDs; examine access rights, dump-file artifacts and executable integrity. Escalate only if corroborating evidence supports credential theft.</p>
-        </article>
-      </div>
-      <div class="evidence-grid evidence-grid-large">
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/04-lsass-access-events.png" alt="Splunk table showing 25 LSASS access events" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 01</span>25 Event ID 10 records targeting lsass.exe.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/05-lsass-correlation-no-results.png" alt="Splunk LSASS correlation search returning no events" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 02</span>The first GUID correlation returned zero results.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/06-process-creation-events.png" alt="Raw Windows process creation events in Splunk" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 03</span>Process-creation records confirmed the relevant event type and field existed.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/07-guid-related-events.png" alt="Splunk search showing 180 GUID-related events" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 04</span>The broader GUID pivot returned 180 related records.</figcaption></figure>
-      </div>
-    </section>
-
-    <section id="hunt-2" class="section container report-hunt">
-      <div class="case-hero glass reveal"><div><div class="eyebrow">03 // HUNT 02</div><h2>Remote account creation and deletion</h2><p>An account may have been created remotely through WMIC. Correlate the command with account-management records and distinguish the new local identity from similarly named accounts.</p></div><div class="status-stack"><span class="status positive">CHANGES CONFIRMED</span><span class="status neutral mono">INTENT UNKNOWN</span></div></div>
-      <div class="report-columns">
-        <article class="glass report-copy reveal">
-          <h3>Queries and correlation</h3>
-          <pre><code>index=windowslogs earliest=0 latest=now
+<section class="wrap case" id="account">
+<h2>The lookalike account</h2>
+<div class="verdict"><p><strong>Suspicious. I would escalate this.</strong>The account changes are confirmed. The logs don’t show whether James was approved to make them.</p></div>
+<h3>What I looked for</h3>
+<p>WMIC is a built-in Windows tool that can run commands on another computer. Attackers misuse it, so I searched for every time it started.</p>
+<pre>index=windowslogs earliest=0 latest=now
 EventID=1 Image="*WMIC.exe"
 | sort 0 _time
-| table _time Hostname User Image CommandLine ParentImage ParentCommandLine ProcessGuid</code></pre>
-          <p>One event showed PowerShell launching WMIC under <code>Cybertees\James</code>, targeting <code>WORKSTATION6</code> and requesting creation of <code>Alberto</code> through <code>net user /add</code>. The plaintext lab password is intentionally omitted from this write-up.</p>
-          <pre><code>index=windowslogs earliest=0 latest=now
-SourceName="Microsoft-Windows-Security-Auditing" EventID=4720
-| table _time Hostname SubjectDomainName SubjectUserName TargetDomainName TargetUserName TargetSid</code></pre>
-          <p>The creation record identified <code>WORKSTATION6\Alberto</code>, created by <code>Cybertees\James</code>, with SID <code>S-1-5-21-1969843730-2406867588-1543852148-1000</code>.</p>
-        </article>
-        <article class="glass report-copy reveal">
-          <h3>Recorded account activity</h3>
-          <div class="mini-timeline">
-            <div><b>56078</b><span>4728 — group member added</span></div><div><b>56079</b><span>4720 — account created</span></div><div><b>56080</b><span>4724 — password-reset attempt</span></div><div><b>56081</b><span>4729 — group member removed</span></div><div><b>56082</b><span>4726 — account deleted</span></div>
-          </div>
-          <p>All five records displayed 08:06:02 and showed <code>James</code> as subject username and <code>Micheal.Beaven</code> as the Hostname label. <code>TargetDomainName=WORKSTATION6</code> was retained separately.</p>
-          <p>The recorded group-add entry precedes the creation entry. That observed ordering is preserved rather than rewritten into an assumed lifecycle. Also a Identical displayed timestamps do not establish the account's precise lifetime, and the password reset outcome was not independently verified.</p>
-          <h3>Finding and limitations</h3>
-          <p>However account creation and deletion are confirmed. The matching target, account name, actor and adjacent displayed times strongly support a relationship with the WMIC command. Authorization, subsequent account use and malicious intent remain unknown. Deletion alone does not prove attacker cleanup.</p>
-          <h3>Recommended follow-up</h3>
-          <p>Validate whether James had an approved administrative task, check target-host authentication using the new SID and examine the PowerShell parent activity.</p>
-        </article>
-      </div>
-      <div class="evidence-grid evidence-grid-large">
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/09-wmic-account-command.png" alt="Splunk result showing a WMIC remote account creation command" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 05</span>WMIC command, acting user and PowerShell parent.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/11-account-creation-raw.png" alt="Raw Windows 4720 account creation event" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 06</span>Raw Security Event 4720 account-creation record.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/12-account-creation-fields.png" alt="Splunk fields for the Alberto account creation event" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 07</span>Actor, target domain, account and SID in a focused table.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/14-account-record-order.png" alt="Five SID-related account records sorted by record number" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 08</span>Five SID-related records preserved in record-number order.</figcaption></figure>
-      </div>
-    </section>
+| table _time Hostname User Image CommandLine ParentImage ParentCommandLine ProcessGuid</pre>
+<h3>What I found</h3>
+<p>There was one result. PowerShell started WMIC under the account <code>Cybertees\James</code>. The command told <code>WORKSTATION6</code> to create a new user called <mark><code>A1berto</code></mark>.</p>
+<figure><a class="wide" href="assets/threat-hunts/09-wmic-account-command.webp"><img src="assets/threat-hunts/09-wmic-account-command.webp" width="2048" height="330" loading="lazy" alt="Splunk result showing PowerShell starting WMIC to create the user A1berto on WORKSTATION6"></a><figcaption>The WMIC command. I covered the password it contained.</figcaption></figure>
+<p>Event 4720 confirmed it one second later: the account was really created, and James’s account did it.</p>
+<figure><a class="wide" href="assets/threat-hunts/12-account-creation-fields.webp"><img src="assets/threat-hunts/12-account-creation-fields.webp" width="2048" height="310" loading="lazy" alt="Splunk table with event 4720 for the account A1berto"></a><figcaption>Event 4720 shows who created the account, on which computer, and its unique ID (SID).</figcaption></figure>
+<h3>Why the name matters</h3>
+<p>Searching for the normal spelling, <code>Alberto</code>, returned 347 events. They showed a different account: <code>Cybertees\Alberto</code>. Its ID ends in <code>-500</code>, which Windows always gives to the built-in administrator.</p>
+<p>So the new account copies an administrator’s name, with the <mark>number 1</mark> in place of the letter l. In a busy log, that is easy to miss.</p>
+<figure><a class="wide" href="assets/threat-hunts/10-alberto-broad-search.webp"><img src="assets/threat-hunts/10-alberto-broad-search.webp" width="2048" height="887" loading="lazy" alt="Splunk results for the search term Alberto showing the domain account Cybertees Alberto"></a><figcaption>The other Alberto. Its account ID ends in -500, the built-in administrator.</figcaption></figure>
+<h3>What happened to it</h3>
+<p>I followed the account by its ID instead of its name, because a name can be copied and an ID can’t. All five events have the same time, 08:06:02.</p>
+<div class="scroll"><table>
+<thead><tr><th>Event</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>4728</td><td>Added to the default group called “None”. Windows does this for new local users.</td></tr>
+<tr><td>4720</td><td>Account created</td></tr>
+<tr><td>4724</td><td>Password reset attempted</td></tr>
+<tr><td>4729</td><td>Removed from the default group</td></tr>
+<tr><td>4726</td><td>Account deleted</td></tr>
+</tbody></table></div>
+<figure><a class="wide" href="assets/threat-hunts/14-account-record-order.webp"><img src="assets/threat-hunts/14-account-record-order.webp" width="2048" height="412" loading="lazy" alt="Splunk table showing events 4728, 4720, 4724, 4729 and 4726 for the same account ID"></a><figcaption>The five events in the order they were recorded.</figcaption></figure>
+<h3>What I couldn’t confirm</h3>
+<ul><li>Whether James typed the command, or someone else was using his account.</li><li>Whether anyone logged in as <code>A1berto</code> before it was deleted.</li></ul>
+<h3>What I would do next</h3>
+<ul><li>Escalate, and check with James and his manager whether this was approved.</li><li>Look for logons using the new account’s ID on <code>WORKSTATION6</code>.</li><li>Find out what started PowerShell in James’s session.</li></ul>
+</section>
 
-    <section id="hunt-3" class="section container report-hunt">
-      <div class="case-hero glass reveal"><div><div class="eyebrow">04 // HUNT 03</div><h2>Possible exfiltration through C2 traffic</h2><p>Identify permitted traffic to the lab's C2-labelled destination, calculate recorded volume and distinguish suspicious communication from proven sensitive-data exfiltration.</p></div><div class="status-stack"><span class="status medium">SUSPICIOUS TRAFFIC</span><span class="status neutral mono">126,167 BYTES</span></div></div>
-      <div class="report-columns">
-        <article class="glass report-copy reveal">
-          <h3>Data and validation</h3>
-          <p>This hunt uses the separate Day 5 dataset: <code>index=main</code>, <code>sourcetype=firewall_logs</code>. Raw samples contained <code>src_ip</code>, <code>dest_ip</code>, <code>dest_port</code>, <code>action</code>, <code>bytes_transferred</code> and <code>reason</code>.</p>
-          <pre><code>index=main sourcetype="firewall_logs" earliest=0 latest=now
-| head 3
-| table _raw</code></pre>
-          <p>Samples showed source <code>10.10.1.5</code>. The room text had mentioned <code>10.10.1.15</code> the investigation used the address in the records. Blocked samples were not counted as successful transfers.</p>
-          <p>An exploratory <code>spath</code> aggregation produced an impossible grouped count of 2,280 despite only 1,572 source events. Its 2,018,672-byte total was rejected.</p>
-          <pre><code>index=main sourcetype=firewall_logs earliest=0 latest=now
+<section class="wrap case" id="lsass">
+<h2>LSASS access</h2>
+<div class="verdict"><p><strong>No sign of password theft in these events.</strong>Windows recorded the access, but none of it could read memory.</p></div>
+<h3>What I looked for</h3>
+<p>LSASS is the Windows process that handles logins, so attackers try to read passwords from its memory. Sysmon Event 10 records one process opening another, so I searched for anything that opened LSASS.</p>
+<pre>index=windowslogs earliest=0 latest=now
+EventID=10 TargetImage="*lsass.exe"
+| sort 0 _time
+| table _time Hostname SourceImage TargetImage GrantedAccess SourceProcessGUID TargetProcessGUID</pre>
+<h3>What I found</h3>
+<p>There were 25 events across two computers. Every one came from <code>svchost.exe</code> in <code>System32</code>, a normal Windows process. The important column is <code>GrantedAccess</code>, which shows what the process was allowed to do.</p>
+<div class="scroll"><table>
+<thead><tr><th>Access</th><th>Events</th><th>What it allows</th></tr></thead>
+<tbody>
+<tr><td><code>0x1000</code></td><td>24</td><td>Read basic details about the process</td></tr>
+<tr><td><code>0x2000</code></td><td>1</td><td>Change limited settings on the process</td></tr>
+<tr><td><code>0x0010</code></td><td>0</td><td>Read its memory. This is what password theft needs.</td></tr>
+</tbody></table></div>
+<p>The access values are explained in <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights">Microsoft’s documentation</a>.</p>
+<figure><a class="wide" href="assets/threat-hunts/04-lsass-access-events.webp"><img src="assets/threat-hunts/04-lsass-access-events.webp" width="2048" height="1008" loading="lazy" alt="Splunk table of 25 Sysmon event 10 records where svchost.exe opened lsass.exe"></a><figcaption>All 25 events. The GrantedAccess column is 0x1000, except for the last row.</figcaption></figure>
+<h3>What I couldn’t confirm</h3>
+<ul><li>What started these <code>svchost.exe</code> processes. My search for their start events returned nothing.</li><li>Anything Sysmon wasn’t set up to record.</li></ul>
+<h3>What I would do next</h3>
+<ul><li>Search for access values that can read memory, such as <code>0x1010</code> and <code>0x1410</code>.</li><li>Check that the <code>svchost.exe</code> files are signed by Microsoft.</li></ul>
+</section>
+
+<section class="wrap case" id="traffic">
+<h2>Command-and-control traffic</h2>
+<div class="verdict"><p><strong>Suspicious. I would escalate this.</strong>The connection was allowed. The logs don’t prove that sensitive data was taken.</p></div>
+<h3>What I looked for</h3>
+<p>The firewall labelled one outside address, <code>198.51.100.55</code>, as <code>C2_CONTACT</code>. That means command and control: a server an attacker uses to control a computer. I wanted to know how often it was contacted and how much data was recorded.</p>
+<pre>index=main sourcetype=firewall_logs earliest=0 latest=now
 dest_ip="198.51.100.55" action=ALLOWED
-| stats count AS events sum(bytes_transferred) AS total_bytes</code></pre>
-        </article>
-        <article class="glass report-copy reveal">
-          <h3>Observed result</h3>
-          <div class="finding-cards"><div><span>Destination</span><strong>198.51.100.55</strong></div><div><span>Allowed events</span><strong>285</strong></div><div><span>Recorded bytes</span><strong>126,167</strong></div><div><span>Lab label</span><strong>C2_CONTACT</strong></div></div>
-          <p>The final query filters destination and action, but not source or port. Its value is therefore reported strictly as the allowed event total to that destination. Source <code>10.10.1.5</code> and port <code>8080</code> come from the earlier grouping a source and port specific total was not rerun.</p>
-          <p>An initial zero-result query searched only September 2026. Adding <code>earliest=0 latest=now</code> included the older dataset and returned results.</p>
-          <h3>Finding and limitations</h3>
-          <p>The logs contain 285 allowed events to the C2 labelled destination with 126,167 recorded bytes. This supports suspicious permitted communication and a possible exfiltration. It does not however establish transferred content, unique sessions or that all bytes represent outbound sensitive data. The C2 classification is the lab's label, not independent threat intelligence.</p>
-          <h3>Recommended follow-up</h3>
-          <p>Correlate traffic with web requests and endpoint processes, confirm byte-field semantics, inspect proxy or packet evidence and validate the destination classification before containment.</p>
-        </article>
-      </div>
-      <div class="evidence-grid evidence-grid-large">
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/16-firewall-raw-events.png" alt="Raw firewall events showing source, destination, action and bytes" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 09</span>Raw firewall samples established the available fields and actual source IP.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/17-c2-exploratory-aggregation.png" alt="Exploratory aggregation showing inflated C2 event and byte totals" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 10</span>Exploratory totals were rejected because the grouped count exceeded the source-event count.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/18-c2-wrong-time-range.png" alt="C2 query returning zero results under the wrong time range" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 11</span>The wrong time range produced zero results.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/19-c2-final-result.png" alt="Final Splunk result showing 285 events and 126167 total bytes" loading="lazy" data-lightbox><figcaption><span class="mono">FIG 12</span>Validated result: 285 events and 126,167 recorded bytes.</figcaption></figure>
-      </div>
-    </section>
+| stats count AS events sum(bytes_transferred) AS total_bytes</pre>
+<h3>What I found</h3>
+<p>The firewall allowed <mark>285 events</mark> to that address, adding up to <mark>126,167 bytes</mark>, or about 126 KB. An earlier search showed the traffic coming from <code>10.10.1.5</code> and using port 8080.</p>
+<figure><a class="wide" href="assets/threat-hunts/19-c2-final-result.webp"><img src="assets/threat-hunts/19-c2-final-result.webp" width="2048" height="250" loading="lazy" alt="Splunk result showing 285 events and 126167 total bytes"></a><figcaption>The final result: 285 events and 126,167 bytes.</figcaption></figure>
+<h3>The first answer was wrong</h3>
+<p>My first search said 2,280 events. That was impossible, because the whole dataset only had 1,572. So I threw the number out and used a simpler search.</p>
+<p>The difference is exact: 2,280 is <mark>8 times</mark> 285, and the byte total was 16 times too high. The likely cause is the <code>spath</code> command. Splunk had already read the fields, and <code>spath</code> read them again, so each value was counted twice.</p>
+<figure><a class="wide" href="assets/threat-hunts/17-c2-exploratory-aggregation.webp"><img src="assets/threat-hunts/17-c2-exploratory-aggregation.webp" width="2048" height="964" loading="lazy" alt="Splunk result showing an inflated count of 2280 events in the first row"></a><figcaption>The search I rejected. It reports 2,280 events from only 1,572.</figcaption></figure>
+<h3>What I couldn’t confirm</h3>
+<ul><li>What was sent, or whether all of the bytes were going out.</li><li>Whether the address is really malicious. The label came from the training lab.</li></ul>
+<h3>What I would do next</h3>
+<ul><li>Escalate and recommend isolating <code>10.10.1.5</code> while it is checked.</li><li>Find the program on that computer that made the connections.</li><li>Check proxy or packet records to see what was sent.</li></ul>
+</section>
 
-    <section id="evidence" class="section container">
-      <div class="section-head reveal"><div class="eyebrow">05 // SUPPORTING EVIDENCE</div><h2>Setup and investigative pivots</h2><p>Additional screenshots record dataset discovery, raw-event inspection and searches that were useful but not treated as conclusive evidence.</p></div>
-      <div class="evidence-grid supporting-gallery">
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/02-dataset-inventory.png" alt="Splunk dataset inventory" loading="lazy" data-lightbox><figcaption>Dataset inventory: windowslogs and vpnlogs.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/03-windows-raw-events.png" alt="Raw Windows JSON events in Splunk" loading="lazy" data-lightbox><figcaption>Raw Windows event inspection.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/08-unscoped-event-search.png" alt="Unscoped Windows event search" loading="lazy" data-lightbox><figcaption>Unscoped search retained as a separate lead, not LSASS evidence.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/10-alberto-broad-search.png" alt="Broad Splunk search for Alberto" loading="lazy" data-lightbox><figcaption>Broad name search included a separate domain identity.</figcaption></figure>
-        <figure class="media-card glass reveal"><img src="threat-hunting-evidence/13-account-sid-timeline.png" alt="Full account SID event timeline" loading="lazy" data-lightbox><figcaption>Full SID pivot showing account-management messages.</figcaption></figure>
-      </div>
-    </section>
+<section class="wrap" id="attack">
+<h2>MITRE ATT&amp;CK techniques</h2>
+<p>ATT&amp;CK is a shared list of attacker methods. I only marked a technique as seen when the logs show it.</p>
+<div class="scroll"><table>
+<thead><tr><th>Technique</th><th>Evidence</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1059/001/">T1059.001</a> PowerShell</td><td>PowerShell started WMIC</td><td>Seen</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1047/">T1047</a> Windows Management Instrumentation</td><td>WMIC ran a command on WORKSTATION6</td><td>Seen</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1136/001/">T1136.001</a> Create a local account</td><td>Event 4720 for A1berto</td><td>Seen</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1036/010/">T1036.010</a> Masquerade account name</td><td>A1berto copies the name Alberto</td><td>Likely</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1003/001/">T1003.001</a> Steal passwords from LSASS</td><td>No event could read memory</td><td>Not seen</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1041/">T1041</a> Send data out over C2</td><td>126,167 bytes recorded, contents unknown</td><td>Possible</td></tr>
+</tbody></table></div>
+</section>
 
-    <section class="section container conclusion">
-      <div class="glass conclusion-card reveal">
-        <div class="eyebrow">06 // ANALYST REFLECTION</div><h2>Three valid, distinct outcomes</h2>
-        <p>Hunt 1 remains inconclusive for credential dumping; Hunt 2 confirms account changes without establishing malicious intent; Hunt 3 establishes C2-labelled communication without proving sensitive-data exfiltration.</p>
-        <p>Key lessons: verify the dataset and time range; inspect actual field names; correlate identities using SIDs and processes using GUIDs; validate aggregates against source-event counts; and separate observed actions from inferred intent or impact.</p>
-        <div class="hero-actions"><a class="btn btn-primary" href="index.html#projects">Back to projects</a><a class="btn btn-ghost" href="#top">Back to top ↑</a></div>
-      </div>
-    </section>
-  </main>
+<section class="wrap" id="learned">
+<h2>What I learned</h2>
+<ul>
+<li>Read names one character at a time, and follow the account ID instead of the name.</li>
+<li>A scary-looking event can be harmless. Check what it was allowed to do.</li>
+<li>If a number is bigger than the data it came from, the search is wrong.</li>
+<li>Check the time range first. One of my searches found nothing because it only covered September 2026.</li>
+</ul>
+<h2 style="margin-top:56px">More evidence</h2>
+<p>These screenshots show the other steps. The <a href="https://github.com/KRIGER-MA007/soc-automation-portfolio/blob/main/reports/threat-hunting-report.md">written report</a> has everything in one place.</p>
+<ul class="shots">
+<li><a href="assets/threat-hunts/02-dataset-inventory.webp">Which data was available</a></li>
+<li><a href="assets/threat-hunts/03-windows-raw-events.webp">Raw Windows events</a></li>
+<li><a href="assets/threat-hunts/05-lsass-correlation-no-results.webp">LSASS follow-up with no results</a></li>
+<li><a href="assets/threat-hunts/06-process-creation-events.webp">Process start events</a></li>
+<li><a href="assets/threat-hunts/07-guid-related-events.webp">180 events linked to the same processes</a></li>
+<li><a href="assets/threat-hunts/08-unscoped-event-search.webp">The wide search that first showed WMIC</a></li>
+<li><a href="assets/threat-hunts/11-account-creation-raw.webp">Raw event 4720</a></li>
+<li><a href="assets/threat-hunts/13-account-sid-timeline.webp">Full messages for the account events</a></li>
+<li><a href="assets/threat-hunts/16-firewall-raw-events.webp">Raw firewall events</a></li>
+<li><a href="assets/threat-hunts/18-c2-wrong-time-range.webp">The search with the wrong time range</a></li>
+</ul>
+</section>
 
-  <footer class="footer container mono"><span>THREE SPLUNK THREAT HUNTS // PROJECT 02</span><span>Splunk • investigation • evidence</span></footer>
-  <div class="lightbox" id="lightbox" aria-hidden="true"><button class="lightbox-close" id="lightboxClose" aria-label="Close image">×</button><img id="lightboxImg" alt="Expanded project evidence" /></div>
-  <script src="script.js"></script>
+</main>
+<footer class="wrap"><p>All of this work was done in training labs, not on a live company network.</p></footer>
 </body>
 </html>

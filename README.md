@@ -1,29 +1,54 @@
-# Cybersecurity Project Portfolio
+# SOC analyst portfolio
 
-A static portfolio built with HTML, CSS and JavaScript. The landing page links to two separate case studies:
+Hands-on security projects by Mohamed. I'm looking for my first SOC analyst role.
 
-1. **SOC Automation Lab** — Wazuh, Sysmon, Shuffle SOAR, VirusTotal and TheHive.
-2. **Three Splunk Threat Hunts** — LSASS access, remote account activity and C2-labelled firewall traffic.
+**[View the website](https://kriger-ma007.github.io/soc-automation-portfolio/)**
 
-## Run locally
+## Projects
 
-```bash
-python3 -m http.server 8000
+### [Splunk threat hunts](https://kriger-ma007.github.io/soc-automation-portfolio/threat-hunting.html)
+
+Three investigations using Splunk, Sysmon, Windows Security logs and firewall logs.
+
+| Question | Answer |
+|---|---|
+| Who created this account? | James's account created `A1berto`, a lookalike of the administrator `Alberto` |
+| Did something steal passwords from LSASS? | These 25 events could not have. None had permission to read memory |
+| Did data leave the network? | Suspicious traffic was allowed out 285 times. The logs don't show what was in it |
+
+[Read the written report](reports/threat-hunting-report.md)
+
+### [SOC automation lab](https://kriger-ma007.github.io/soc-automation-portfolio/soc-automation.html)
+
+A home lab that sends Windows alerts to a case management tool, ready to investigate.
+
+```mermaid
+flowchart LR
+  A[Windows 11 + Sysmon] --> B[Wazuh]
+  B --> C[Shuffle]
+  C --> D[VirusTotal]
+  D --> E[TheHive]
+  E --> F[I investigate]
 ```
 
-Visit `http://localhost:8000`.
+## Skills shown here
 
-## Structure
+- Searching logs in Splunk
+- Reading Windows Security and Sysmon events
+- Matching activity to MITRE ATT&CK
+- Connecting security tools with webhooks and APIs
+- Investigating, documenting and closing a case
 
-- `index.html` — portfolio landing page
-- `soc-automation.html` — SOC Automation Lab case study
-- `threat-hunting.html` — Splunk threat-hunting case study
-- `threat-hunting-evidence/` — supporting Day 6 screenshots
-- `style.css` — shared responsive dark-glass interface
-- `script.js` — reveal effects, terminal animation and accessible image lightbox
+## What's in this repo
 
-## GitHub Pages
+| Path | Contents |
+|---|---|
+| `index.html`, `soc-automation.html`, `threat-hunting.html` | The website |
+| `reports/` | The written threat hunting report |
+| `assets/` | Screenshots and fonts |
 
-The site is designed to deploy directly from the repository root on the `main` branch.
+## About this work
 
-Profile: <https://github.com/KRIGER-MA007>
+All of it was done in training labs: my own virtual machines and TryHackMe datasets. I built the lab and ran the investigations. I used AI to help design the website and edit the wording.
+
+The site uses the [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) fonts, which are designed to make similar characters like `1` and `l` easy to tell apart.
