@@ -7,21 +7,23 @@
 <meta name="description" content="Three Splunk hunts: a lookalike account, LSASS access and command-and-control traffic, with searches, evidence and limits.">
 <meta property="og:title" content="Splunk threat hunts by Mohamed">
 <meta property="og:description" content="Three Splunk hunts: a lookalike account, LSASS access and command-and-control traffic, with searches, evidence and limits.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffe45c'/><text x='16' y='24' font-family='monospace' font-size='24' font-weight='700' text-anchor='middle' fill='%2315241d'>1</text></svg>">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2307090e'/><text x='16' y='24' font-family='monospace' font-size='24' font-weight='700' text-anchor='middle' fill='%2335e0a1'>1</text></svg>">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="wrap site">
-<a class="me" href="index.html">Mohamed</a>
-<nav aria-label="Main"><a href="soc-automation.html">SOC automation lab</a><a href="threat-hunting.html" aria-current="page">Splunk threat hunts</a><a href="https://github.com/KRIGER-MA007">GitHub</a></nav>
-</header>
+<div class="boot quick" aria-hidden="true"><div><p><b>mohamed@lab</b>:~$ <span style="--w:17ch">open threat-hunts</span></p><i></i></div></div>
+<div class="prog" data-own aria-hidden="true"></div>
+<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="sky low"></div>
+<div class="bar"><header class="wrap site"><a class="me" href="index.html">Mohamed</a>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="soc-automation.html">SOC lab</a><a href="threat-hunting.html" aria-current="page">Threat hunts</a><a href="index.html#contact">Contact</a></nav></header></div>
 <main id="main">
 
 <div class="wrap top">
 <h1>Three threat hunts in Splunk</h1>
 <p>For each hunt, I started with a question, searched the logs, and wrote down what the evidence did and didn’t prove. I used two TryHackMe training datasets, so these are three separate hunts and not one attack.</p>
-<p>Select any screenshot to open it full size.</p>
+<p>Each hunt has a picture wheel. Choose a slice to see the evidence.</p>
 <div class="scroll"><table>
 <thead><tr><th>Question</th><th>Answer</th></tr></thead>
 <tbody>
@@ -33,6 +35,7 @@
 
 <section class="wrap case" id="account">
 <h2>The lookalike account</h2>
+<div class="stage solo go" data-k="1" aria-hidden="true"><div class="scene s1"><div class="names"><span>Alberto</span><span>A<i>1</i>berto</span></div><p class="cap">The number 1, not the letter l</p></div></div>
 <div class="verdict"><p><strong>Suspicious. I would escalate this.</strong>The account changes are confirmed. The logs don’t show whether James was approved to make them.</p></div>
 <h3>What I looked for</h3>
 <p>WMIC is a built-in Windows tool that can run commands on another computer. Attackers misuse it, so I searched for every time it started.</p>
@@ -42,13 +45,17 @@ EventID=1 Image="*WMIC.exe"
 | table _time Hostname User Image CommandLine ParentImage ParentCommandLine ProcessGuid</pre>
 <h3>What I found</h3>
 <p>There was one result. PowerShell started WMIC under the account <code>Cybertees\James</code>. The command told <code>WORKSTATION6</code> to create a new user called <mark><code>A1berto</code></mark>.</p>
-<figure><a class="wide" href="assets/threat-hunts/09-wmic-account-command.webp"><img src="assets/threat-hunts/09-wmic-account-command.webp" width="2048" height="330" loading="lazy" alt="Splunk result showing PowerShell starting WMIC to create the user A1berto on WORKSTATION6"></a><figcaption>The WMIC command. I covered the password it contained.</figcaption></figure>
+<div class="wheel">
+<figure data-m="The green box shows WMIC adding A1berto on WORKSTATION6. The black bar covers the password." data-i="search" data-s="Clue" data-t="Something odd turns up" data-x="A wide search returned 1,271 events. One of them was WMIC creating a user, so I looked closer." data-b="89.2,54.8,10.4,8.2"><a class="wide" href="assets/threat-hunts/08-unscoped-event-search.webp"><img src="assets/threat-hunts/08-unscoped-event-search.webp" width="2048" height="874" loading="lazy" alt="Splunk results with a WMIC command among 1,271 events. The password is covered."></a><figcaption>A wide search returned 1,271 events. One of them was WMIC creating a user, so I looked closer.</figcaption></figure>
+<figure data-m="This search looks only for WMIC, so just one event is left. PowerShell started it, under James’s account." data-i="term" data-s="Command" data-t="The exact command" data-x="WMIC told WORKSTATION6 to add a user called A1berto. I covered the password." data-b="59.2,85.5,10.8,10"><a class="wide" href="assets/threat-hunts/09-wmic-account-command.webp"><img src="assets/threat-hunts/09-wmic-account-command.webp" width="2048" height="330" loading="lazy" alt="Splunk result showing PowerShell starting WMIC to create the user A1berto on WORKSTATION6"></a><figcaption>WMIC told WORKSTATION6 to add a user called A1berto. I covered the password.</figcaption></figure>
+<figure data-m="The green box shows the new account’s name. The same row shows James’s account created it." data-i="user" data-s="Created" data-t="The account was real" data-x="Event 4720 confirms that A1berto was created on WORKSTATION6." data-b="67,85.5,5,10"><a class="wide" href="assets/threat-hunts/12-account-creation-fields.webp"><img src="assets/threat-hunts/12-account-creation-fields.webp" width="2048" height="310" loading="lazy" alt="Splunk table with event 4720 for the account A1berto"></a><figcaption>Event 4720 confirms that A1berto was created on WORKSTATION6.</figcaption></figure>
+<figure data-m="The green box shows the real account’s ID and name. I followed IDs, because a name can be copied." data-i="shield" data-s="Real one" data-t="The name it copied" data-x="The real Alberto is a different account. Its ID ends in -500, the built-in administrator." data-b="58.8,33.4,20,6.4"><a class="wide" href="assets/threat-hunts/10-alberto-broad-search.webp"><img src="assets/threat-hunts/10-alberto-broad-search.webp" width="2048" height="887" loading="lazy" alt="Splunk results for the search term Alberto showing the domain account Cybertees Alberto"></a><figcaption>The real Alberto is a different account. Its ID ends in -500, the built-in administrator.</figcaption></figure>
+<figure data-m="Read the green box from top to bottom: 4728, 4720, 4724, 4729, 4726. The record numbers show the order." data-i="clock" data-s="Timeline" data-t="Created, then deleted" data-x="Five events, all in the same second: from creation (4720) to deletion (4726)." data-b="22.2,63.5,11.4,32.5"><a class="wide" href="assets/threat-hunts/14-account-record-order.webp"><img src="assets/threat-hunts/14-account-record-order.webp" width="2048" height="412" loading="lazy" alt="Splunk table showing events 4728, 4720, 4724, 4729 and 4726 for the same account ID"></a><figcaption>Five events, all in the same second: from creation (4720) to deletion (4726).</figcaption></figure>
+</div>
 <p>Event 4720 confirmed it one second later: the account was really created, and James’s account did it.</p>
-<figure><a class="wide" href="assets/threat-hunts/12-account-creation-fields.webp"><img src="assets/threat-hunts/12-account-creation-fields.webp" width="2048" height="310" loading="lazy" alt="Splunk table with event 4720 for the account A1berto"></a><figcaption>Event 4720 shows who created the account, on which computer, and its unique ID (SID).</figcaption></figure>
 <h3>Why the name matters</h3>
 <p>Searching for the normal spelling, <code>Alberto</code>, returned 347 events. They showed a different account: <code>Cybertees\Alberto</code>. Its ID ends in <code>-500</code>, which Windows always gives to the built-in administrator.</p>
 <p>So the new account copies an administrator’s name, with the <mark>number 1</mark> in place of the letter l. In a busy log, that is easy to miss.</p>
-<figure><a class="wide" href="assets/threat-hunts/10-alberto-broad-search.webp"><img src="assets/threat-hunts/10-alberto-broad-search.webp" width="2048" height="887" loading="lazy" alt="Splunk results for the search term Alberto showing the domain account Cybertees Alberto"></a><figcaption>The other Alberto. Its account ID ends in -500, the built-in administrator.</figcaption></figure>
 <h3>What happened to it</h3>
 <p>I followed the account by its ID instead of its name, because a name can be copied and an ID can’t. All five events have the same time, 08:06:02.</p>
 <div class="scroll"><table>
@@ -60,7 +67,6 @@ EventID=1 Image="*WMIC.exe"
 <tr><td>4729</td><td>Removed from the default group</td></tr>
 <tr><td>4726</td><td>Account deleted</td></tr>
 </tbody></table></div>
-<figure><a class="wide" href="assets/threat-hunts/14-account-record-order.webp"><img src="assets/threat-hunts/14-account-record-order.webp" width="2048" height="412" loading="lazy" alt="Splunk table showing events 4728, 4720, 4724, 4729 and 4726 for the same account ID"></a><figcaption>The five events in the order they were recorded.</figcaption></figure>
 <h3>What I couldn’t confirm</h3>
 <ul><li>Whether James typed the command, or someone else was using his account.</li><li>Whether anyone logged in as <code>A1berto</code> before it was deleted.</li></ul>
 <h3>What I would do next</h3>
@@ -69,6 +75,7 @@ EventID=1 Image="*WMIC.exe"
 
 <section class="wrap case" id="lsass">
 <h2>LSASS access</h2>
+<div class="stage solo go" data-k="2" aria-hidden="true"><div class="scene s2"><div class="cells"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i><i style="--n:16"></i><i style="--n:17"></i><i style="--n:18"></i><i style="--n:19"></i><i style="--n:20"></i><i style="--n:21"></i><i style="--n:22"></i><i style="--n:23"></i><i style="--n:24"></i></div><p class="cap"><b>25</b> events checked, <b>0</b> could read memory</p></div></div>
 <div class="verdict"><p><strong>No sign of password theft in these events.</strong>Windows recorded the access, but none of it could read memory.</p></div>
 <h3>What I looked for</h3>
 <p>LSASS is the Windows process that handles logins, so attackers try to read passwords from its memory. Sysmon Event 10 records one process opening another, so I searched for anything that opened LSASS.</p>
@@ -86,7 +93,12 @@ EventID=10 TargetImage="*lsass.exe"
 <tr><td><code>0x0010</code></td><td>0</td><td>Read its memory. This is what password theft needs.</td></tr>
 </tbody></table></div>
 <p>The access values are explained in <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights">Microsoft’s documentation</a>.</p>
-<figure><a class="wide" href="assets/threat-hunts/04-lsass-access-events.webp"><img src="assets/threat-hunts/04-lsass-access-events.webp" width="2048" height="1008" loading="lazy" alt="Splunk table of 25 Sysmon event 10 records where svchost.exe opened lsass.exe"></a><figcaption>All 25 events. The GrantedAccess column is 0x1000, except for the last row.</figcaption></figure>
+<div class="wheel">
+<figure data-m="The green box is the access column. Password theft needs 0x0010, and it isn’t there." data-i="lock" data-s="Access" data-t="What could they do?" data-x="24 events show 0x1000 and one shows 0x2000. Neither can read memory." data-b="53.6,24.8,3.8,68.6"><a class="wide" href="assets/threat-hunts/04-lsass-access-events.webp"><img src="assets/threat-hunts/04-lsass-access-events.webp" width="2048" height="1008" loading="lazy" alt="Splunk table of 25 Sysmon event 10 records where svchost.exe opened lsass.exe"></a><figcaption>24 events show 0x1000 and one shows 0x2000. Neither can read memory.</figcaption></figure>
+<figure data-m="The green box shows 0 events. That is why I can’t say what started these processes." data-i="none" data-s="Start" data-t="Who started them?" data-x="I searched for the start of each process and got 0 events." data-b="0.8,37,26.6,3.6"><a class="wide" href="assets/threat-hunts/05-lsass-correlation-no-results.webp"><img src="assets/threat-hunts/05-lsass-correlation-no-results.webp" width="1092" height="967" loading="lazy" alt="Splunk search for the process start events showing 0 events"></a><figcaption>I searched for the start of each process and got 0 events.</figcaption></figure>
+<figure data-m="The green box shows event 1, a process start. So the logs do record them." data-i="list" data-s="Check" data-t="Was my search broken?" data-x="The data does have process start events, just none for the processes I needed." data-b="0.3,29.6,13.5,2.6"><a class="wide" href="assets/threat-hunts/06-process-creation-events.webp"><img src="assets/threat-hunts/06-process-creation-events.webp" width="2047" height="835" loading="lazy" alt="Splunk results showing three raw process start events"></a><figcaption>The data does have process start events, just none for the processes I needed.</figcaption></figure>
+<figure data-m="The green box shows the count. The list shows svchost.exe opening other processes and creating files." data-i="link" data-s="Linked" data-t="What else did they do?" data-x="180 events are linked to the same processes, but I still couldn’t confirm what started them." data-b="0.5,23.4,12.6,3.2"><a class="wide" href="assets/threat-hunts/07-guid-related-events.webp"><img src="assets/threat-hunts/07-guid-related-events.webp" width="2048" height="985" loading="lazy" alt="Splunk results showing 180 events linked to the same processes"></a><figcaption>180 events are linked to the same processes, but I still couldn’t confirm what started them.</figcaption></figure>
+</div>
 <h3>What I couldn’t confirm</h3>
 <ul><li>What started these <code>svchost.exe</code> processes. My search for their start events returned nothing.</li><li>Anything Sysmon wasn’t set up to record.</li></ul>
 <h3>What I would do next</h3>
@@ -95,6 +107,7 @@ EventID=10 TargetImage="*lsass.exe"
 
 <section class="wrap case" id="traffic">
 <h2>Command-and-control traffic</h2>
+<div class="stage solo go" data-k="3" aria-hidden="true"><div class="scene s3"><div class="bars"><p>First search<b class="bad">2,280</b></p><i class="bad" style="--w:100%"></i><p>Whole dataset<b>1,572</b></p><i style="--w:68.9%"></i><p>Corrected<b class="ok">285</b></p><i class="ok" style="--w:12.5%"></i></div></div></div>
 <div class="verdict"><p><strong>Suspicious. I would escalate this.</strong>The connection was allowed. The logs don’t prove that sensitive data was taken.</p></div>
 <h3>What I looked for</h3>
 <p>The firewall labelled one outside address, <code>198.51.100.55</code>, as <code>C2_CONTACT</code>. That means command and control: a server an attacker uses to control a computer. I wanted to know how often it was contacted and how much data was recorded.</p>
@@ -103,11 +116,15 @@ dest_ip="198.51.100.55" action=ALLOWED
 | stats count AS events sum(bytes_transferred) AS total_bytes</pre>
 <h3>What I found</h3>
 <p>The firewall allowed <mark>285 events</mark> to that address, adding up to <mark>126,167 bytes</mark>, or about 126 KB. An earlier search showed the traffic coming from <code>10.10.1.5</code> and using port 8080.</p>
-<figure><a class="wide" href="assets/threat-hunts/19-c2-final-result.webp"><img src="assets/threat-hunts/19-c2-final-result.webp" width="2048" height="250" loading="lazy" alt="Splunk result showing 285 events and 126167 total bytes"></a><figcaption>The final result: 285 events and 126,167 bytes.</figcaption></figure>
+<div class="wheel">
+<figure data-m="The green box shows the reason label. These three are normal traffic, but other logs were labelled C2_CONTACT." data-i="doc" data-s="Logs" data-t="What the firewall records" data-x="Each log has an address, a port, the bytes and a reason. This is the raw data I started with." data-b="81.2,45,11,13"><a class="wide" href="assets/threat-hunts/16-firewall-raw-events.webp"><img src="assets/threat-hunts/16-firewall-raw-events.webp" width="1915" height="657" loading="lazy" alt="Three raw firewall events with address, port, bytes and reason"></a><figcaption>Each log has an address, a port, the bytes and a reason. This is the raw data I started with.</figcaption></figure>
+<figure data-m="The green box shows 2,280 events and 2,018,672 bytes. Both numbers were too high, so I threw them out." data-i="bars" data-s="Wrong" data-t="A number that can’t be right" data-x="This search says 2,280 events, but the whole dataset only has 1,572." data-b="58,29.2,20.8,3"><a class="wide" href="assets/threat-hunts/17-c2-exploratory-aggregation.webp"><img src="assets/threat-hunts/17-c2-exploratory-aggregation.webp" width="2048" height="964" loading="lazy" alt="Splunk result showing an inflated count of 2280 events in the first row"></a><figcaption>This search says 2,280 events, but the whole dataset only has 1,572.</figcaption></figure>
+<figure data-m="The green box shows 0 events and the dates searched. The lesson: check the time range first." data-i="none" data-s="Empty" data-t="Then nothing at all" data-x="Zero events. The time range only covered 20 to 21 September 2026." data-b="0.9,17.8,27.4,4.4"><a class="wide" href="assets/threat-hunts/18-c2-wrong-time-range.webp"><img src="assets/threat-hunts/18-c2-wrong-time-range.webp" width="1545" height="700" loading="lazy" alt="Splunk search showing 0 events because of the wrong time range"></a><figcaption>Zero events. The time range only covered 20 to 21 September 2026.</figcaption></figure>
+<figure data-m="The green box shows 285 events. The byte total, 126,167, is at the far right of the same row." data-i="ok" data-s="Fixed" data-t="The answer I trust" data-x="A simpler search over all time: 285 events and 126,167 bytes." data-b="42,75.5,4.2,20"><a class="wide" href="assets/threat-hunts/19-c2-final-result.webp"><img src="assets/threat-hunts/19-c2-final-result.webp" width="2048" height="250" loading="lazy" alt="Splunk result showing 285 events and 126167 total bytes"></a><figcaption>A simpler search over all time: 285 events and 126,167 bytes.</figcaption></figure>
+</div>
 <h3>The first answer was wrong</h3>
 <p>My first search said 2,280 events. That was impossible, because the whole dataset only had 1,572. So I threw the number out and used a simpler search.</p>
 <p>The difference is exact: 2,280 is <mark>8 times</mark> 285, and the byte total was 16 times too high. The likely cause is the <code>spath</code> command. Splunk had already read the fields, and <code>spath</code> read them again, so each value was counted twice.</p>
-<figure><a class="wide" href="assets/threat-hunts/17-c2-exploratory-aggregation.webp"><img src="assets/threat-hunts/17-c2-exploratory-aggregation.webp" width="2048" height="964" loading="lazy" alt="Splunk result showing an inflated count of 2280 events in the first row"></a><figcaption>The search I rejected. It reports 2,280 events from only 1,572.</figcaption></figure>
 <h3>What I couldn’t confirm</h3>
 <ul><li>What was sent, or whether all of the bytes were going out.</li><li>Whether the address is really malicious. The label came from the training lab.</li></ul>
 <h3>What I would do next</h3>
@@ -138,22 +155,17 @@ dest_ip="198.51.100.55" action=ALLOWED
 <li>Check the time range first. One of my searches found nothing because it only covered September 2026.</li>
 </ul>
 <h2 style="margin-top:56px">More evidence</h2>
-<p>These screenshots show the other steps. The <a href="https://github.com/KRIGER-MA007/soc-automation-portfolio/blob/main/reports/threat-hunting-report.md">written report</a> has everything in one place.</p>
+<p>These screenshots show a few extra steps. The <a href="https://github.com/KRIGER-MA007/soc-automation-portfolio/blob/main/reports/threat-hunting-report.md">written report</a> has everything in one place.</p>
 <ul class="shots">
 <li><a href="assets/threat-hunts/02-dataset-inventory.webp">Which data was available</a></li>
 <li><a href="assets/threat-hunts/03-windows-raw-events.webp">Raw Windows events</a></li>
-<li><a href="assets/threat-hunts/05-lsass-correlation-no-results.webp">LSASS follow-up with no results</a></li>
-<li><a href="assets/threat-hunts/06-process-creation-events.webp">Process start events</a></li>
-<li><a href="assets/threat-hunts/07-guid-related-events.webp">180 events linked to the same processes</a></li>
-<li><a href="assets/threat-hunts/08-unscoped-event-search.webp">The wide search that first showed WMIC</a></li>
 <li><a href="assets/threat-hunts/11-account-creation-raw.webp">Raw event 4720</a></li>
 <li><a href="assets/threat-hunts/13-account-sid-timeline.webp">Full messages for the account events</a></li>
-<li><a href="assets/threat-hunts/16-firewall-raw-events.webp">Raw firewall events</a></li>
-<li><a href="assets/threat-hunts/18-c2-wrong-time-range.webp">The search with the wrong time range</a></li>
 </ul>
 </section>
 
 </main>
-<footer class="wrap"><p>All of this work was done in training labs, not on a live company network.</p></footer>
+<footer><div class="wrap"><p>All of this work was done in training labs, not on a live company network.</p></div></footer>
+<script src="site.js?v=4"></script>
 </body>
 </html>

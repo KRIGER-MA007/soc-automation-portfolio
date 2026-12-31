@@ -7,15 +7,17 @@
 <meta name="description" content="A home lab that sends Windows alerts from Wazuh through Shuffle and VirusTotal into TheHive for investigation.">
 <meta property="og:title" content="SOC automation lab by Mohamed">
 <meta property="og:description" content="A home lab that sends Windows alerts from Wazuh through Shuffle and VirusTotal into TheHive for investigation.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffe45c'/><text x='16' y='24' font-family='monospace' font-size='24' font-weight='700' text-anchor='middle' fill='%2315241d'>1</text></svg>">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2307090e'/><text x='16' y='24' font-family='monospace' font-size='24' font-weight='700' text-anchor='middle' fill='%2335e0a1'>1</text></svg>">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="wrap site">
-<a class="me" href="index.html">Mohamed</a>
-<nav aria-label="Main"><a href="soc-automation.html" aria-current="page">SOC automation lab</a><a href="threat-hunting.html">Splunk threat hunts</a><a href="https://github.com/KRIGER-MA007">GitHub</a></nav>
-</header>
+<div class="boot quick" aria-hidden="true"><div><p><b>mohamed@lab</b>:~$ <span style="--w:12ch">open soc-lab</span></p><i></i></div></div>
+<div class="prog" data-own aria-hidden="true"></div>
+<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="sky low"></div>
+<div class="bar"><header class="wrap site"><a class="me" href="index.html">Mohamed</a>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="soc-automation.html" aria-current="page">SOC lab</a><a href="threat-hunting.html">Threat hunts</a><a href="index.html#contact">Contact</a></nav></header></div>
 <main id="main">
 
 <div class="wrap top">
@@ -31,18 +33,22 @@
 <li><strong>VirusTotal</strong>Looks up the file’s hash, when the alert has one.</li>
 <li><strong>TheHive</strong>Holds the alert and the case, where I investigate it.</li>
 </ol>
-<div class="pair" style="margin-top:36px">
-<div><h3>The Shuffle workflow</h3>
+<h3>The Shuffle workflow</h3>
 <p>Wazuh sends the alert to a webhook, which is a web address that listens for data. Shuffle then asks VirusTotal about the file.</p>
 <p>After that, conditions decide where the alert goes next. One of them uses the number of security vendors that called the file malicious.</p>
-<p>I ran it all on my own computer with VirtualBox, using Windows 11 and Ubuntu Linux.</p></div>
-<figure><a href="assets/soc-lab/shuffle-workflow.webp"><img src="assets/soc-lab/shuffle-workflow.webp" width="799" height="918" loading="lazy" alt="Shuffle workflow with a webhook, a VirusTotal step and a condition leading to TheHive"></a><figcaption>My workflow in Shuffle: webhook, VirusTotal, then TheHive.</figcaption></figure>
-</div>
+<p>I ran it all on my own computer with VirtualBox, using Windows 11 and Ubuntu Linux.</p>
 </section>
 
 <section class="wrap case" id="case">
 <h2>One case from start to finish</h2>
 <div class="verdict"><p><strong>True positive, with no impact.</strong>The rule was right about what happened. The activity was my own test, so nothing needed fixing.</p></div>
+<div class="wheel" id="wheel">
+<figure data-m="The green box is TheHive, the last stop. Follow the arrows back to see VirusTotal and the webhook where the alert came in." data-s="Workflow" data-t="The alert is on the move" data-x="Shuffle receives the alert from Wazuh, runs its steps and sends it on to TheHive." data-b="33,18.5,16,16.5"><a href="assets/soc-lab/shuffle-workflow.webp"><img src="assets/soc-lab/shuffle-workflow.webp" width="799" height="918" loading="lazy" alt="Shuffle workflow with a webhook, a VirusTotal step and a condition leading to TheHive"></a><figcaption>My workflow in Shuffle: webhook, VirusTotal, then TheHive.</figcaption></figure>
+<figure data-m="The green box shows “Created by Shuffle”. The alert is medium severity and came from Wazuh." data-s="Alert" data-t="It arrives in TheHive" data-x="The alert is waiting for me, and it says who made it: Shuffle, not a person." data-b="5,14,14,4"><a href="assets/soc-lab/thehive-alert.webp"><img src="assets/soc-lab/thehive-alert.webp" width="1243" height="860" loading="lazy" alt="TheHive alert titled Suspicious File Creation by PowerShell, created by Shuffle"></a><figcaption>The alert in TheHive, created by Shuffle.</figcaption></figure>
+<figure data-m="The green box lists the rule, the computer (WINDOWS-ENDPOINT-01) and the Sysmon event I checked." data-s="Rule" data-t="I confirm the rule" data-x="My notes match the alert to Wazuh rule 92205 and Sysmon event 11." data-b="33.4,73,42,12.6"><a href="assets/soc-lab/detection-validation.webp"><img src="assets/soc-lab/detection-validation.webp" width="1261" height="900" loading="lazy" alt="TheHive task notes listing rule 92205 and Sysmon event 11"></a><figcaption>My notes confirming the rule and the event.</figcaption></figure>
+<figure data-m="The green box is my note: Sysmon recorded PowerShell creating the file, and I found no sign of an unauthorised file." data-s="File" data-t="I check the file" data-x="I look at the file and the PowerShell process that made it. It matched my own test." data-b="33.6,71.8,62.5,12.6"><a href="assets/soc-lab/process-context.webp"><img src="assets/soc-lab/process-context.webp" width="1246" height="900" loading="lazy" alt="TheHive task notes reviewing the created file and PowerShell process"></a><figcaption>My notes on the file and the process that made it.</figcaption></figure>
+<figure data-m="The green box shows the final status. All five tasks were finished before I closed it." data-s="Closed" data-t="I close the case" data-x="True positive, no impact. About 30 minutes after the alert arrived." data-b="5.6,48.6,23,8.2"><a href="assets/soc-lab/final-case.webp"><img src="assets/soc-lab/final-case.webp" width="1242" height="790" loading="lazy" alt="TheHive case number 3 closed as a true positive with no impact"></a><figcaption>The closed case, about 30 minutes after the alert.</figcaption></figure>
+</div>
 <h3>The alert</h3>
 <p>PowerShell created a program file inside the Windows folder on <code>WINDOWS-ENDPOINT-01</code>. Attackers hide files there because it looks trusted, so Wazuh raised a medium alert.</p>
 <div class="scroll"><table>
@@ -54,19 +60,12 @@
 <tr><td>Severity</td><td>Medium</td></tr>
 <tr><td>MITRE ATT&amp;CK</td><td><a href="https://attack.mitre.org/techniques/T1059/001/">T1059.001</a>, PowerShell</td></tr>
 </tbody></table></div>
-<figure><a href="assets/soc-lab/thehive-alert.webp"><img src="assets/soc-lab/thehive-alert.webp" width="1243" height="860" loading="lazy" alt="TheHive alert titled Suspicious File Creation by PowerShell, created by Shuffle"></a><figcaption>The alert in TheHive, created by Shuffle.</figcaption></figure>
 <h3>What I checked</h3>
 <ol>
 <li>Was the alert correct? Yes. Sysmon recorded PowerShell creating the file.</li>
 <li>What was the file, and which process made it? It matched the test I was running.</li>
-<li>Was there anything else suspicious around it? I found no signs of persistence, password theft or movement to other computers.</li>
 <li>Did the PC need to be isolated? No, because it was an approved lab test.</li>
 </ol>
-<div class="pair">
-<figure><a href="assets/soc-lab/detection-validation.webp"><img src="assets/soc-lab/detection-validation.webp" width="1261" height="900" loading="lazy" alt="TheHive task notes listing rule 92205 and Sysmon event 11"></a><figcaption>My notes confirming the rule and the event.</figcaption></figure>
-<figure><a href="assets/soc-lab/process-context.webp"><img src="assets/soc-lab/process-context.webp" width="1246" height="900" loading="lazy" alt="TheHive task notes reviewing the created file and PowerShell process"></a><figcaption>My notes on the file and the process that made it.</figcaption></figure>
-</div>
-<figure><a href="assets/soc-lab/final-case.webp"><img src="assets/soc-lab/final-case.webp" width="1242" height="790" loading="lazy" alt="TheHive case number 3 closed as a true positive with no impact"></a><figcaption>The closed case, about 30 minutes after the alert.</figcaption></figure>
 </section>
 
 <section class="wrap" id="problems">
@@ -93,6 +92,7 @@
 </section>
 
 </main>
-<footer class="wrap"><p>All of this work was done in training labs, not on a live company network.</p></footer>
+<footer><div class="wrap"><p>All of this work was done in training labs, not on a live company network.</p></div></footer>
+<script src="site.js?v=4"></script>
 </body>
 </html>

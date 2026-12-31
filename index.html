@@ -3,93 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mohamed, entry-level SOC analyst</title>
-<meta name="description" content="Hands-on SOC projects: an alert automation lab with Wazuh, Shuffle and TheHive, and three Splunk threat hunts.">
-<meta property="og:title" content="Mohamed, entry-level SOC analyst">
-<meta property="og:description" content="Hands-on SOC projects: an alert automation lab with Wazuh, Shuffle and TheHive, and three Splunk threat hunts.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffe45c'/><text x='16' y='24' font-family='monospace' font-size='24' font-weight='700' text-anchor='middle' fill='%2315241d'>1</text></svg>">
-<link rel="stylesheet" href="style.css?v=2">
+<title>Mohamed, cybersecurity portfolio</title>
+<meta name="description" content="Cybersecurity graduate looking for a first SOC analyst role. Splunk threat hunts, a SOC automation lab and cloud policy checks.">
+<meta property="og:title" content="Mohamed, cybersecurity portfolio">
+<meta property="og:description" content="Splunk threat hunts, a SOC automation lab and cloud policy checks. Try triaging the alerts yourself.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2307090e'/><text x='16' y='24' font-family='monospace' font-size='24' font-weight='700' text-anchor='middle' fill='%2335e0a1'>1</text></svg>">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="wrap site">
-<a class="me" href="index.html">Mohamed</a>
-<nav aria-label="Main"><a href="soc-automation.html">SOC automation lab</a><a href="threat-hunting.html">Splunk threat hunts</a><a href="https://github.com/KRIGER-MA007">GitHub</a></nav>
-</header>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<div class="boot" id="boot" aria-hidden="true"><div><p><b>mohamed@lab</b>:~$ <span>open portfolio</span></p><i></i></div></div>
+<script>{const b=document.getElementById('boot');if(location.hash||/(threat-hunting|soc-automation)\.html/.test(document.referrer)||matchMedia('(prefers-reduced-motion:reduce)').matches)b.remove();else document.documentElement.classList.add('booting')}</script>
+<div class="sky"></div><div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="bar"><header class="wrap site"><a class="me" href="index.html">Mohamed</a>
+<nav aria-label="Main"><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav></header></div>
 <main id="main">
 
-<div class="wrap intro">
-<h1>I’m Mohamed. I investigate security alerts and show what the evidence proves.</h1>
-<p>I’m looking for my first SOC analyst role. This site shows how I work: what I saw, what I checked, and what I couldn’t confirm.</p>
+<div class="wrap hero">
+<div>
+<h1>Mohamed</h1>
+<p class="role">Cybersecurity graduate looking for a first SOC analyst role</p>
+<p class="lead">I investigate security alerts and show what the evidence proves. I build labs, hunt through logs and explain my decisions in plain English.</p>
+<p class="facts">Melbourne. Australian citizen. Open to 24/7 shift work.</p>
+<div class="acts"><a class="btn main" href="#projects">See my projects</a><a class="btn" href="https://github.com/KRIGER-MA007">GitHub</a></div>
 </div>
-<div class="printout" id="printout">
-<div class="wrap record">
-<div class="name">Alberto</div>
-<p class="where">An administrator account on the Cybertees company domain.</p>
-</div>
-<div class="wrap record">
-<div class="name">A<i>1</i>berto</div>
-<p class="where">Created remotely on WORKSTATION6, then deleted within the same second.</p>
+<div class="con" id="console">
+<header><i></i><i></i><i></i>Try it: triage my alerts</header>
+<div class="tabs" id="tabs"><button type="button" id="t0" aria-pressed="true">Account</button><button type="button" id="t1" aria-pressed="false">LSASS</button><button type="button" id="t2" aria-pressed="false">Traffic</button></div>
+<div class="scr" id="screen" aria-live="polite">
+<p class="cmd"><b>mohamed@lab</b>:~$ show alert 1</p>
+<dl><dt>Event</dt><dd>4720, account created</dd><dt>Computer</dt><dd>WORKSTATION6</dd><dt>New account</dt><dd><em>A1berto</em></dd><dt>Created by</dt><dd>Cybertees\James, using WMIC</dd></dl>
 </div>
 </div>
-<div class="wrap ask">
-<button type="button" id="show" aria-controls="printout">Show the difference</button>
-<p id="answer" aria-live="polite">One of these accounts is a lookalike. Can you see it?</p>
 </div>
 
+<div class="nums"><ul class="wrap">
+<li><b>3</b>threat hunts in Splunk</li><li><b>5</b>tools connected in my SOC lab</li><li><b>11</b>AlloyDB security policies written</li>
+</ul></div>
+
 <section class="wrap" id="projects">
-<h2>Projects</h2>
-<article class="project">
-<div><h3>Splunk threat hunts</h3><p class="with">Splunk, Sysmon, Windows Security logs, firewall logs</p></div>
-<div>
-<ul>
-<li>Found the lookalike account above, and the command that created it.</li>
-<li>Showed that 25 suspicious-looking LSASS events could not have stolen passwords.</li>
-<li>Caught a search that was counting every event 8 times, then corrected it.</li>
-</ul>
-<p><a class="go" href="threat-hunting.html">Read the three hunts</a></p>
-</div>
-</article>
-<article class="project">
-<div><h3>SOC automation lab</h3><p class="with">Wazuh, Sysmon, Shuffle, VirusTotal, TheHive</p></div>
-<div>
-<ul>
-<li>Built a home lab that turns activity on a Windows PC into an alert ready to investigate.</li>
-<li>Connected five tools, and fixed the login, permission and duplicate-alert problems along the way.</li>
-<li>Investigated one alert from start to finish and closed the case.</li>
-</ul>
-<p><a class="go" href="soc-automation.html">See how the lab works</a></p>
-</div>
-</article>
+<h2>Projects you can check</h2>
+<p>Each one shows the evidence, my decision and what I couldn’t confirm.</p>
+<p class="jump"><a class="btn" href="#hunts">Threat hunts</a><a class="btn" href="#lab">SOC lab</a><a class="btn" href="#policy">Cloud policies</a></p>
+<article class="chap" id="hunts"><div class="stage" aria-hidden="true">
+<div class="scene s0"><p class="cl"><b>splunk</b> &gt; EventID=1 Image="*WMIC.exe"</p><p class="big">1 result</p><ul class="chain"><li>PowerShell</li><li>WMIC</li><li>WORKSTATION6</li></ul></div>
+<div class="scene s1"><div class="names"><span>Alberto</span><span>A<i>1</i>berto</span></div><p class="cap">The number 1, not the letter l</p></div>
+<div class="scene s2"><div class="cells"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i><i style="--n:16"></i><i style="--n:17"></i><i style="--n:18"></i><i style="--n:19"></i><i style="--n:20"></i><i style="--n:21"></i><i style="--n:22"></i><i style="--n:23"></i><i style="--n:24"></i></div><p class="cap"><b>25</b> events checked, <b>0</b> could read memory</p></div>
+<div class="scene s3"><div class="bars"><p>First search<b class="bad">2,280</b></p><i class="bad" style="--w:100%"></i><p>Whole dataset<b>1,572</b></p><i style="--w:68.9%"></i><p>Corrected<b class="ok">285</b></p><i class="ok" style="--w:12.5%"></i></div></div></div><div class="tell"><div class="step" data-k="0"><div class="say"><h3>Splunk threat hunts</h3><p class="with">Splunk, Sysmon, Windows Security logs, firewall logs</p><h4>One command stood out</h4><p class="words">I searched for WMIC, a Windows tool that attackers misuse. There was one result: PowerShell had used it to create an account on another computer.</p></div></div>
+<div class="step" data-k="1"><div class="say"><h4>The name was a trick</h4><p class="words">The new account was called A1berto. It copied the administrator Alberto, with the number 1 in place of the letter l. I marked it suspicious and would escalate it.</p></div></div>
+<div class="step" data-k="2"><div class="say"><h4>Scary, but harmless</h4><p class="words">Next, I checked 25 events where a process opened LSASS, which holds Windows passwords. None of them had the access needed to read its memory.</p></div></div>
+<div class="step" data-k="3"><div class="say"><h4>My first number was wrong</h4><p class="words">A search told me there were 2,280 events, but the whole dataset only had 1,572. I found the problem and corrected it to 285.</p><a class="btn" href="threat-hunting.html">Read the three hunts</a></div></div></div></article>
+<article class="chap" id="lab"><div class="stage" aria-hidden="true"><ol class="flow"><li><b>Sysmon</b><span>File created, event 11</span></li><li><b>Wazuh</b><span>Rule 92205, medium</span></li><li><b>Shuffle</b><span>Runs the automatic steps</span></li><li><b>VirusTotal</b><span>Checks a file hash, if there is one</span></li><li><b>TheHive</b><span>True positive, no impact</span></li></ol></div><div class="tell"><div class="step" data-k="0"><div class="say"><h3>SOC automation lab</h3><p class="with">Sysmon, Wazuh, Shuffle, VirusTotal, TheHive</p><h4>Something happens on a PC</h4><p class="words">As a test, I made PowerShell create a program file in the Windows folder. Sysmon recorded it straight away.</p></div></div>
+<div class="step" data-k="1"><div class="say"><h4>An alert is raised</h4><p class="words">Wazuh compared the activity with its rules. Rule 92205 matched, so it raised a medium alert.</p></div></div>
+<div class="step" data-k="2"><div class="say"><h4>The alert moves by itself</h4><p class="words">Shuffle picks up the alert and runs the automatic steps, so nobody has to copy it between tools. VirusTotal can check a file’s hash when the alert has one.</p></div></div>
+<div class="step" data-k="3"><div class="say"><h4>I investigate and close it</h4><p class="words">The case reached TheHive, where I checked it and closed it in about 30 minutes. It was a true positive with no impact, because it was my own test.</p><a class="btn" href="soc-automation.html">See how the lab works</a></div></div></div></article>
+<article class="chap" id="policy"><div class="stage" aria-hidden="true"><ul class="gate"><li>Clusters <b></b></li><li>Instances <b></b></li><li>Backups <b></b></li><li>Users <b></b></li></ul><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="cap tilecap">11 AlloyDB policies</p><p class="plus">Cloud Endpoints policies added</p></div><div class="tell"><div class="step" data-k="0"><div class="say"><h3>Policy Deployment Engine</h3><p class="with">Rego, Terraform, Google Cloud</p><h4>Catch mistakes early</h4><p class="words">This Deakin capstone project with Hardhat Enterprises checks cloud settings against security rules before they go live.</p></div></div>
+<div class="step" data-k="1"><div class="say"><h4>I wrote 11 policies</h4><p class="words">As a student developer, I wrote rules for Google AlloyDB that cover clusters, instances, backups and users.</p></div></div>
+<div class="step" data-k="2"><div class="say"><h4>Tested, then extended</h4><p class="words">I tested them with Terraform examples and improved them after feedback. Later, I added policies for Google Cloud Endpoints.</p><a class="btn" href="https://github.com/KRIGER-MA007/Policy-Deployment-Engine">See the code on GitHub</a></div></div></div></article>
 </section>
 
 <section class="wrap" id="skills">
-<h2>What I can do, and where to check it</h2>
-<div class="scroll"><table>
-<thead><tr><th>Skill</th><th>Where I used it</th></tr></thead>
-<tbody>
-<tr><td>Search logs in Splunk</td><td>All <a href="threat-hunting.html">three hunts</a>, with every search shown</td></tr>
-<tr><td>Read Windows and Sysmon events</td><td>The <a href="threat-hunting.html#account">lookalike account</a> and <a href="threat-hunting.html#lsass">LSASS</a> hunts</td></tr>
-<tr><td>Match activity to MITRE ATT&amp;CK</td><td>The <a href="threat-hunting.html#attack">ATT&amp;CK table</a></td></tr>
-<tr><td>Connect security tools together</td><td>The <a href="soc-automation.html#problems">problems I fixed</a> in the lab</td></tr>
-<tr><td>Investigate and close a case</td><td>The <a href="soc-automation.html#case">PowerShell case</a> in TheHive</td></tr>
-</tbody></table></div>
+<h2>Skills, with proof</h2>
+<p>No star ratings. Each skill links to where I used it.</p>
+<div class="skills">
+<a href="threat-hunting.html"><b>Search logs in Splunk</b><span>Three hunts, with the main searches shown</span><i>View</i></a>
+<a href="threat-hunting.html#account"><b>Read Windows and Sysmon events</b><span>Following one account through five events</span><i>View</i></a>
+<a href="threat-hunting.html#attack"><b>Match activity to MITRE ATT&amp;CK</b><span>Six techniques: seen, likely, possible or not seen</span><i>View</i></a>
+<a href="soc-automation.html#problems"><b>Connect security tools</b><span>API keys, permissions and duplicate alerts, fixed</span><i>View</i></a>
+<a href="soc-automation.html#case"><b>Investigate and close a case</b><span>A PowerShell alert, handled in TheHive</span><i>View</i></a>
+</div>
 </section>
 
-<section class="wrap" id="about">
-<h2>About me</h2>
-<p>I’m working towards an L1 SOC analyst role and studying for the TryHackMe Security Analyst Level 1 (SAL1) certification. I learn best by building things and finding out why they break.</p>
-<p>You can see my work on <a href="https://github.com/KRIGER-MA007">GitHub</a>.</p>
+<section class="wrap" id="experience">
+<h2>Experience and training</h2>
+<ol class="time">
+<li><time>In progress</time><div><h3>TryHackMe Security Analyst Level 1 (SAL1)</h3><p>Studying for the certification now.</p></div></li>
+<li><time>Jul 2025 to Jun 2026</time><div><h3>Policy Deployment Engine, student role</h3><p>Hardhat Enterprises, Deakin University capstone project.</p></div></li>
+<li><time>2022 to 2026</time><div><h3>Bachelor of Cybersecurity, Deakin University</h3><p>Major in Data Management.</p></div></li>
+</ol>
 </section>
-<script>
-document.getElementById('show').addEventListener('click',function(){
-  var on=document.getElementById('printout').classList.toggle('found');
-  this.textContent=on?'Hide the difference':'Show the difference';
-  document.getElementById('answer').textContent=on?'The second name uses the number 1 instead of the letter l.':'One of these accounts is a lookalike. Can you see it?';
-});
-</script>
 
+<div class="talk" id="contact"><div class="wrap">
+<h2>Hiring for a SOC?</h2>
+<p>I’m looking for a Level 1 analyst role in Melbourne, and I’m ready for nights and weekends.</p>
+<div class="acts"><a class="btn main" href="https://github.com/KRIGER-MA007">Find me on GitHub</a></div>
+</div></div>
 </main>
-<footer class="wrap"><p>All of this work was done in training labs, not on a live company network.</p></footer>
+<footer><div class="wrap"><p>All project work was done in training labs or as a student, not on a live company network.</p></div></footer>
+<script>
+{
+const A=[
+{rows:[['Event','4720, account created'],['Computer','WORKSTATION6'],['New account','A1berto',1],['Created by','Cybertees\\James, using WMIC']],ans:'Escalate',why:'The name copies the administrator “Alberto”, with the number 1 in place of the letter l. The logs don’t show whether James was approved to make it.',to:'threat-hunting.html#account'},
+{rows:[['Event','Sysmon 10, process opened'],['Target','lsass.exe'],['Count','25 events, all from svchost.exe'],['Access','0x1000 (24), 0x2000 (1)',1]],ans:'Close',why:'LSASS holds passwords, so this looks scary. But none of these events had 0x0010, the access needed to read memory. I closed it with follow-up checks.',to:'threat-hunting.html#lsass'},
+{rows:[['Label','C2_CONTACT',1],['From','10.10.1.5'],['To','198.51.100.55, port 8080'],['Allowed','285 events, 126,167 bytes']],ans:'Escalate',why:'The firewall allowed traffic to a suspected attacker server. The logs don’t show what was sent, so I recommended isolating the computer while it’s checked.',to:'threat-hunting.html#traffic'}];
+let timers=[];
+const S=document.getElementById('screen'),T=[0,1,2].map(i=>document.getElementById('t'+i)),picks=[];let cur=0;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+function show(i){
+  timers.forEach(clearTimeout);timers=[];
+  cur=i;T.forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);b.className=picks[k]?'done':''});
+  const a=A[i],c=el('p','','cmd'),d=el('dl');c.append(el('b','mohamed@lab'),':~$ show alert '+(i+1));
+  a.rows.forEach(r=>{const v=el('dd');v.append(r[2]?el('em',r[1]):r[1]);d.append(el('dt',r[0]),v)});
+  S.replaceChildren(c,d);
+  if(!picks[i]){const q=el('div','','ask');q.append(el('p','What would you do?'));
+    ['Escalate','Close'].forEach(n=>{const b=el('button',n,n==='Escalate'?'esc':'');b.type='button';b.onclick=()=>{picks[i]=n;show(i);S.querySelector('button').focus({preventScroll:true})};q.append(b)});S.append(q);return}
+  const o=el('div','','out'),acts=el('div','','ask'),l=el('a','See the evidence','btn'),n=el('button',i<2?'Next alert':'Start again');
+  o.append(el('strong',(picks[i]===a.ans?'Same call as me: ':'I made a different call: ')+a.ans.toLowerCase()+'.'),el('p',a.why));
+  l.href=a.to;n.type='button';n.onclick=()=>{if(i===2)picks.length=0;show((i+1)%3)};acts.append(n,l);S.append(o,acts);acts.style.marginTop='0';
+}
+T.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+// opening: loading screen, then the console types the first alert
+const boot=document.getElementById('boot'),wait=(f,t)=>timers.push(setTimeout(f,t));
+function type(){
+  const cmd=S.querySelector('.cmd'),b=cmd.firstChild,txt=cmd.lastChild,full=txt.textContent,pre=':~$ ',word=full.slice(pre.length);
+  const rows=[...S.querySelectorAll('dt,dd')],q=S.querySelector('.ask'),cur=el('span','','caret');
+  rows.concat(q).forEach(e=>e.style.visibility='hidden');txt.textContent=pre;cmd.append(cur);
+  [...word].forEach((c,k)=>wait(()=>{txt.textContent=pre+word.slice(0,k+1)},350+k*70));
+  const t=350+word.length*70+250;
+  rows.forEach((e,k)=>wait(()=>{e.style.visibility=''},t+(k>>1)*230));
+  wait(()=>{cur.remove();q.style.visibility=''},t+rows.length/2*230+200);
+}
+if(boot){
+  let over=false;
+  const end=()=>{if(over)return;over=true;boot.classList.add('gone');document.documentElement.classList.replace('booting','opened');setTimeout(()=>boot.remove(),600);if(!picks.length&&cur===0)type()};
+  setTimeout(end,2000);boot.onclick=end;addEventListener('keydown',end,{once:true});
+}
+// scrolling stories: light up the words, move each picture to the matching step
+const chaps=[...document.querySelectorAll('.chap')].map(c=>({c,stage:c.querySelector('.stage'),steps:[...c.querySelectorAll('.step')].map(e=>({e,say:e.querySelector('.say')}))}));
+document.querySelectorAll('.words').forEach(p=>{const w=p.textContent.split(' ');p.replaceChildren(...w.flatMap((x,i)=>{const e=el('span',x);e.style.setProperty('--i',(i/w.length*.8).toFixed(3));return i?[' ',e]:[e]}))});
+document.documentElement.classList.add('live');
+const prog=document.getElementById('prog'),line=document.querySelector('.time');let due=false;
+function scan(){
+  due=false;const v=innerHeight,small=innerWidth<=760,root=document.documentElement;
+  prog.style.transform='scaleX('+scrollY/Math.max(1,root.scrollHeight-v)+')';
+  chaps.forEach(({c,stage,steps})=>{
+    const r=c.getBoundingClientRect();if(r.bottom<-v||r.top>v*2)return;
+    let k=0;
+    steps.forEach((s,i)=>{const t=s.say.getBoundingClientRect().top,p=Math.min(1,Math.max(0,(v*(small?.96:.86)-t)/(v*(small?.3:.38))));
+      s.e.style.setProperty('--p',p.toFixed(3));if(p>.25)k=i});
+    steps.forEach((s,i)=>s.e.classList.toggle('on',i===k));
+    if(stage.dataset.k!==String(k))stage.dataset.k=k;
+    stage.classList.toggle('go',r.top<v*.75);
+  });
+  const t=line.getBoundingClientRect();line.style.setProperty('--d',Math.min(1,Math.max(0,(v*.8-t.top)/t.height)).toFixed(3));
+}
+const ask=()=>{if(!due){due=true;requestAnimationFrame(scan)}};
+addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);scan();
+}
+</script>
+<script src="site.js?v=4"></script>
 </body>
 </html>

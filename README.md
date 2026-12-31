@@ -40,6 +40,14 @@ The firewall allowed 285 events to an address labelled as an attacker's server, 
 
 [Read the three hunts](https://kriger-ma007.github.io/soc-automation-portfolio/threat-hunting.html) or the [written report](reports/threat-hunting-report.md)
 
+### 3. Policy Deployment Engine
+
+**What it is:** a Deakin University capstone project with Hardhat Enterprises. It checks cloud settings against security rules before they go live.
+
+**What I did:** as a student developer, I wrote 11 policies in Rego for Google AlloyDB. I tested them with Terraform examples, then added policies for Cloud Endpoints.
+
+[See the code](https://github.com/KRIGER-MA007/Policy-Deployment-Engine)
+
 ## Skills shown here
 
 - Searching logs in Splunk
@@ -53,6 +61,7 @@ The firewall allowed 285 events to an address labelled as an attacker's server, 
 | Path | Contents |
 |---|---|
 | `index.html`, `soc-automation.html`, `threat-hunting.html` | The website |
+| `style.css`, `site.js` | The website's design and animations |
 | `reports/` | The written threat hunting report |
 | `assets/` | Screenshots and fonts |
 
